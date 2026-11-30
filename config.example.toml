@@ -1,0 +1,56 @@
+# StarCore 星核启动器 · 配置模板（config.example.toml）
+#
+# 用法：
+#   1. 复制本文件为 config.toml（与仓库根同目录，或放到启动器数据目录）
+#   2. 按需填写字段；微软登录必须填写 [auth.microsoft] 段下的 ms_client_id
+#   3. config.toml 是本地私有配置，已写入 .gitignore，请勿提交到公开仓库
+#
+# 运行时配置的查找顺序（首次启动）：
+#   数据目录 config.toml  →  旧版 config.json 自动迁移  →  仓库根/程序同目录 config.toml  →  默认值
+#   macOS 数据目录：~/Library/Application Support/StarCore/
+#
+# 微软 OAuth Client ID 的申请步骤见 README「微软登录（Entra 应用注册）」章节。
+# 留空时启动器仍可正常使用，「微软登录」按钮会置灰并提示「未配置微软登录客户端」。
+
+# 外观主题：system（跟随系统，默认） / light（浅色白天） / dark（深色夜间）
+# 切换即时生效，无需重启窗口；system 模式下随系统外观自动切换
+theme = "system"
+
+# 下载源：official（Mojang 官方） / bmclapi（BMCLAPI 镜像）
+download_source = "official"
+
+# 新建实例的默认内存（单位 MB）
+default_min_memory_mb = 2048
+default_max_memory_mb = 4096
+
+# 默认游戏窗口尺寸
+window_width = 854
+window_height = 480
+
+# 版本隔离：true 时各实例独立 gameDir（mods/存档/配置互不影响），false 时共用 instances/_shared
+version_isolation = true
+
+# 网络代理：none / system / custom（custom 时需填 network_proxy_url）
+network_proxy = "none"
+network_proxy_url = ""
+
+# 是否把启动器日志写入 logs/launcher.log
+log_output = true
+
+# 缺少合格 Java 时是否自动下载 Temurin JDK
+java_auto_download = true
+
+# 手动指定的 Java 可执行文件路径（留空表示自动检测）
+java_path = ""
+
+# ---------------- 账号与凭据 ----------------
+# 注意：TOML 要求标量表在上面、表段在下面，请勿把本段移到文件中间。
+
+[auth.microsoft]
+# 微软 Entra 应用（客户端）ID，即「应用程序(客户端) ID」，不是租户 ID。
+# 示例：ms_client_id = "00000000-0000-0000-0000-000000000000"
+ms_client_id = ""
+
+[auth.curseforge]
+# CurseForge API Key，留空时 CurseForge 相关入口置灰
+api_key = ""
