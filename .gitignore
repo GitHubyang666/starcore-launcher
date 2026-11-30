@@ -1,0 +1,13 @@
+# 本地私有配置：含微软 OAuth Client ID / CurseForge Key，禁止入库
+config.toml
+config.json
+config.json.migrated-*
+
+# 依赖与构建产物
+node_modules/
+dist/
+src-tauri/target/
+
+# 日志与临时文件
+*.log
+.DS_Store
