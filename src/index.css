@@ -1,0 +1,199 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* 浅色（白天模式）· 规格 §1.1 */
+  :root {
+    --sc-bg: 255 255 255;
+    --sc-card: 255 255 255;
+    --sc-subtle: 243 245 246;
+    --sc-line: 229 231 235;
+    --sc-chip: 238 240 242;
+    --sc-track: 236 238 240;
+    --sc-primary: 42 71 84;
+    --sc-primary-dark: 34 58 69;
+    --sc-success: 22 163 74;
+    --sc-warn: 217 119 6;
+    --sc-danger: 214 69 69;
+    --sc-danger-dark: 192 60 60;
+    --sc-text: 17 24 32;
+    --sc-muted: 96 103 112;
+    --sc-log: 51 60 66;
+    --sc-shadow-card: 0 1px 3px rgba(16, 24, 40, 0.08);
+    --sc-shadow-pop: 0 8px 24px rgba(16, 24, 40, 0.12);
+    color-scheme: light;
+  }
+
+  /* 深色（夜间模式）· 规格 §1.1 */
+  html[data-theme='dark'] {
+    --sc-bg: 23 25 28;
+    --sc-card: 33 36 40;
+    --sc-subtle: 42 46 51;
+    --sc-line: 52 57 63;
+    --sc-chip: 47 52 58;
+    --sc-track: 47 52 58;
+    --sc-primary: 61 95 110;
+    --sc-primary-dark: 74 112 128;
+    --sc-success: 34 197 94;
+    --sc-warn: 245 158 11;
+    --sc-danger: 239 68 68;
+    --sc-danger-dark: 220 56 56;
+    --sc-text: 243 244 246;
+    --sc-muted: 156 163 175;
+    --sc-log: 199 205 212;
+    --sc-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --sc-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: rgb(var(--sc-bg));
+    color: rgb(var(--sc-text));
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC',
+      'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--sc-line));
+    border-radius: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-card border border-line bg-card shadow-card;
+  }
+
+  .page-title {
+    @apply text-[18px] font-semibold text-text;
+  }
+
+  .section-title {
+    @apply text-[13px] font-semibold text-text;
+  }
+
+  .hint {
+    @apply text-[12px] leading-5 text-muted;
+  }
+
+  /* 顶部横向导航条目（规格 §3.1） */
+  .nav-item {
+    @apply rounded-lg px-3 py-1.5 text-[13px] text-muted transition-colors duration-150;
+  }
+
+  .nav-item:hover {
+    @apply bg-subtle text-text;
+  }
+
+  .nav-item-active {
+    @apply bg-primary/10 font-medium text-primary;
+  }
+
+  .nav-item-active:hover {
+    @apply bg-primary/15 text-primary;
+  }
+
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors duration-150;
+  }
+
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-45;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primaryDark;
+  }
+
+  .btn-ghost {
+    @apply btn border border-line bg-card text-text hover:bg-subtle;
+  }
+
+  .btn-danger {
+    @apply btn border border-danger/30 bg-card text-danger hover:bg-danger/5;
+  }
+
+  .btn-link {
+    @apply text-[12px] text-primary transition-colors duration-150 hover:text-primaryDark;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-[13px] text-text outline-none transition-colors duration-150 placeholder:text-muted/70 focus:border-primary;
+  }
+
+  .label {
+    @apply mb-1 block text-[12px] text-muted;
+  }
+
+  .tag {
+    @apply inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] leading-tight;
+  }
+
+  .tag-release {
+    @apply tag bg-primary/10 text-primary;
+  }
+
+  .tag-snapshot {
+    @apply tag bg-warn/10 text-warn;
+  }
+
+  .tag-pre {
+    @apply tag bg-chip text-muted;
+  }
+
+  .tag-old {
+    @apply tag bg-chip text-muted;
+  }
+
+  .row-item {
+    @apply flex w-full items-center gap-3 border-b border-line px-3 py-2.5 transition-colors duration-150 last:border-b-0;
+  }
+
+  .row-item:hover {
+    @apply bg-subtle;
+  }
+
+  .tab {
+    @apply relative px-1 pb-2 text-[13px] text-muted transition-colors duration-150 hover:text-text;
+  }
+
+  .tab-active {
+    @apply font-medium text-primary;
+  }
+
+  .tab-active::after {
+    content: '';
+    @apply absolute inset-x-0 -bottom-px h-0.5 rounded bg-primary;
+  }
+
+  .log-line {
+    @apply whitespace-pre-wrap break-all font-mono text-[12px] leading-5 text-log;
+  }
+
+  .menu-item {
+    @apply block w-full px-3 py-1.5 text-left text-[12px] text-text transition-colors duration-150 hover:bg-subtle;
+  }
+
+  .menu-item-danger {
+    @apply menu-item text-danger hover:bg-danger/5;
+  }
+}

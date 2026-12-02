@@ -1,0 +1,9 @@
+    Checking starcore v1.0.0 (/Users/yangyanming/Downloads/starcore-launcher/src-tauri)
+src/commands/launch.rs:14:5: warning: unused import: `crate::core::manifest::InstanceMeta`
+src/core/launch/mod.rs:4:19: warning: unused imports: `LaunchInputs`, `RunningGame`, `build_command`, and `spawn_game`
+src/core/mods/online.rs:8:5: warning: unused import: `crate::config::AppPaths`
+src/core/mods/mod.rs:6:9: warning: unused import: `metadata::ModMeta`
+src/commands/mods.rs:135:1: error[E0599]: the method `async_kind` exists for reference `&impl futures_util::Future<Output = Result<ModrinthSearchResponse, std::string::String>>`, but its trait bounds were not satisfied: method cannot be called due to unsatisfied trait bounds
+src/core/launch/process.rs:255:32: error[E0597]: `games_handle` does not live long enough: borrowed value does not live long enough
+warning: `starcore` (bin "starcore") generated 4 warnings
+error: could not compile `starcore` (bin "starcore") due to 2 previous errors; 4 warnings emitted

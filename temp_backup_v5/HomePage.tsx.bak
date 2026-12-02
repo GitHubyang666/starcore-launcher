@@ -1,0 +1,186 @@
+import { useEffect } from 'react'
+import { api, errText } from '../lib/api'
+import { useLauncher } from '../store/launcherStore'
+import { IconFolder, IconPlay, IconRefresh, IconStop } from '../components/icons'
+
+function InfoCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="card flex-1 px-4 py-3">
+      <div className="text-[11px] text-muted">{label}</div>
+      <div className="mt-1 text-[13px] font-medium text-text">{value}</div>
+      {hint ? <div className="mt-0.5 truncate text-[11px] text-muted">{hint}</div> : null}
+    </div>
+  )
+}
+
+/** 首页（启动页，规格 §3.3-A）：启动条横向一行 + Java/内存/分辨率信息卡 + 最近启动 */
+export default function HomePage() {
+  const instanceId = useLauncher((s) => s.instanceId)
+  const instances = useLauncher((s) => s.instances)
+  const accounts = useLauncher((s) => s.accounts)
+  const config = useLauncher((s) => s.config)
+  const running = useLauncher((s) => s.running)
+  const notify = useLauncher((s) => s.notify)
+  const setPage = useLauncher((s) => s.setPage)
+  const setLogOpen = useLauncher((s) => s.setLogOpen)
+  const refreshRunning = useLauncher((s) => s.refreshRunning)
+
+  const instance = instances.find((i) => i.id === instanceId) ?? null
+  const account = accounts.accounts.find((a) => a.id === accounts.currentId) ?? null
+  const isRunning = running.some((r) => r.instanceId === instanceId)
+
+  useEffect(() => {
+    void refreshRunning()
+  }, [refreshRunning])
+
+  const loaderLabel = instance?.loaderLabel ?? instance?.meta.loader ?? 'vanilla'
+  const javaText = instance?.meta.javaPath
+    ? instance.meta.javaPath.split('/').pop() ?? instance.meta.javaPath
+    : config?.javaAutoDownload
+      ? '自动检测 Temurin'
+      : '未指定'
+  const memoryText = instance
+    ? `${instance.meta.minMemoryMb} – ${instance.meta.maxMemoryMb} MB`
+    : config
+      ? `${config.defaultMinMemoryMb} – ${config.defaultMaxMemoryMb} MB`
+      : '—'
+  const windowText = instance
+    ? `${instance.meta.windowWidth} × ${instance.meta.windowHeight}`
+    : config
+      ? `${config.windowWidth} × ${config.windowHeight}`
+      : '—'
+
+  const onLaunch = async () => {
+    if (!instance) {
+      notify('info', '请先在版本管理页新建实例')
+      setPage('versions')
+      return
+    }
+    try {
+      await api.launchInstance(instance.id)
+      setLogOpen(true)
+      await refreshRunning()
+    } catch (e) {
+      notify('error', `启动失败：${errText(e)}`)
+    }
+  }
+
+  const onStop = async () => {
+    if (!instance) return
+    try {
+      await api.stopInstance(instance.id)
+      notify('success', '已停止游戏进程')
+      await refreshRunning()
+    } catch (e) {
+      notify('error', `停止失败：${errText(e)}`)
+    }
+  }
+
+  const openInstanceDir = async () => {
+    if (!instance) return
+    try {
+      const dirs = await api.instanceDirs(instance.id)
+      await api.openPath(dirs.root ?? instance.dir)
+    } catch (e) {
+      notify('error', `打开目录失败：${errText(e)}`)
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* 启动条：横向一行 */}
+      <section className="card flex items-center gap-4 px-4 py-3">
+        <button
+          className="flex items-center gap-2.5 rounded-lg px-1.5 py-1 transition-colors duration-150 hover:bg-subtle"
+          onClick={() => setPage('accounts')}
+          title="账号管理"
+        >
+          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-line bg-subtle text-[12px] text-primary">
+            {account?.avatar ? (
+              <img src={account.avatar} alt="" className="h-full w-full object-cover" />
+            ) : account ? (
+              account.username.slice(0, 1).toUpperCase()
+            ) : (
+              '?'
+            )}
+          </span>
+          <span className="text-left leading-tight">
+            <span className="block text-[13px] font-medium text-text">
+              {account ? account.username : '未登录'}
+            </span>
+            <span className="block text-[11px] text-muted">
+              {account ? (account.accountType === 'msa' ? '微软正版' : '离线账号') : '点击添加账号'}
+            </span>
+          </span>
+        </button>
+
+        <div className="h-8 w-px bg-line" />
+
+        <button
+          className="min-w-0 rounded-lg px-1.5 py-1 text-left transition-colors duration-150 hover:bg-subtle"
+          onClick={() => setPage('versions')}
+          title="切换版本"
+        >
+          <span className="block truncate text-[13px] font-medium text-text">
+            {instance ? instance.meta.version : '未选择版本'}
+          </span>
+          <span className="block truncate text-[11px] text-muted">
+            {instance ? `${instance.meta.name} · ${loaderLabel}` : '前往版本管理'}
+          </span>
+        </button>
+
+        <div className="ml-auto flex items-center gap-2">
+          <button className="btn-ghost" onClick={openInstanceDir} disabled={!instance} title="打开实例目录">
+            <IconFolder size={13} />
+            目录
+          </button>
+          {isRunning ? (
+            <>
+              <button className="btn" disabled>
+                <IconRefresh size={13} />
+                运行中…
+              </button>
+              <button className="btn-danger" onClick={onStop}>
+                <IconStop size={13} />
+                停止
+              </button>
+            </>
+          ) : (
+            <button className="btn-primary" onClick={onLaunch}>
+              <IconPlay size={13} />
+              启动游戏
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* 信息卡：Java / 内存 / 分辨率 横向排列 */}
+      <section className="flex gap-4">
+        <InfoCard label="Java" value={javaText} hint={instance?.meta.javaPath ?? undefined} />
+        <InfoCard label="内存" value={memoryText} hint="最小 – 最大" />
+        <InfoCard label="分辨率" value={windowText} hint="窗口尺寸" />
+      </section>
+
+      {/* 最近启动 */}
+      <section className="card px-4 py-3">
+        <div className="flex items-center gap-2">
+          <span className="text-[13px] font-medium text-text">最近启动</span>
+          {instance?.meta.lastPlayedAt ? (
+            <span className="text-[11px] text-muted">{instance.meta.lastPlayedAt.slice(0, 16).replace('T', ' ')}</span>
+          ) : null}
+        </div>
+        {instance?.meta.lastPlayedAt ? (
+          <div className="mt-2 flex items-center gap-3 rounded-lg bg-subtle px-3 py-2 text-[12px] text-text">
+            <span className="font-medium">{instance.meta.name}</span>
+            <span className="text-muted">
+              {instance.meta.version} · {loaderLabel}
+            </span>
+            <span className="ml-auto text-muted">{instance.meta.lastPlayedAt.slice(0, 10)}</span>
+          </div>
+        ) : (
+          <div className="py-6 text-center text-[12px] text-muted">暂无启动记录</div>
+        )}
+      </section>
+    </div>
+  )
+}

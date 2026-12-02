@@ -1,0 +1,53 @@
+[package]
+name = "starcore"
+version = "1.0.0"
+description = "StarCore 星核启动器 - Minecraft Java 版启动器"
+authors = ["StarCore"]
+edition = "2021"
+rust-version = "1.77"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = [
+    "json",
+    "rustls-tls",
+    "stream",
+    "gzip",
+    "socks",
+] }
+tokio = { version = "1", features = [
+    "rt-multi-thread",
+    "macros",
+    "fs",
+    "io-util",
+    "sync",
+    "time",
+    "process",
+] }
+futures-util = "0.3"
+sha1 = "0.10"
+md-5 = "0.10"
+hex = "0.4"
+uuid = { version = "1", features = ["v4"] }
+chrono = "0.4"
+zip = "2"
+flate2 = "1"
+tar = "0.4"
+toml = "0.8"
+dirs = "5"
+thiserror = "1"
+rand = "0.8"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
